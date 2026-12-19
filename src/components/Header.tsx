@@ -17,7 +17,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      setIsScrolled(window.scrollY > 30);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -30,6 +30,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
     setIsPhotoDropdownOpen(false);
   }, [location.pathname]);
 
+  // Lock body scroll when mobile menu is open to prevent screen mixing
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
+
   const photographyCategories = STUDIO_CONTENT.categories;
 
   const whatsappUrl = `https://wa.me/${STUDIO_CONTENT.brand.whatsappPhone}?text=${encodeURIComponent(
@@ -39,12 +51,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isHomepage && !isScrolled
-          ? 'bg-transparent py-5'
-          : 'bg-[#0c0d0e]/95 backdrop-blur-md border-b border-white/10 py-3.5 shadow-2xl'
+        isMobileMenuOpen || !isHomepage || isScrolled
+          ? 'bg-[#0c0d0e] border-b border-white/10 py-3.5 shadow-2xl'
+          : 'bg-transparent py-5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between relative z-50">
         {/* Studio Logo */}
         <Link to="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-[#e4d5b7] group-hover:border-[#e4d5b7] transition-colors">
@@ -189,52 +201,114 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
         {/* Mobile Hamburger Button */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="xl:hidden p-2.5 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10"
+          className="xl:hidden p-2.5 rounded-full bg-white/10 border border-white/15 text-white hover:bg-white/20 transition-all z-50"
           aria-label="Toggle navigation menu"
         >
-          {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {isMobileMenuOpen ? <X className="w-6 h-6 text-[#e4d5b7]" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Solid Fully Opaque Mobile Drawer Overlay */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden fixed inset-x-0 top-[65px] max-h-[85vh] overflow-y-auto bg-[#0c0d0e]/98 border-b border-white/10 p-6 backdrop-blur-2xl shadow-2xl flex flex-col gap-3">
-          <Link to="/" className="py-2 px-3 text-xs uppercase tracking-widest text-neutral-200 font-semibold">Home</Link>
-          <Link to="/about" className="py-2 px-3 text-xs uppercase tracking-widest text-neutral-200 font-semibold">About</Link>
-          <div className="py-2 px-3">
-            <span className="text-xs uppercase font-bold text-[#e4d5b7] font-mono-readout block mb-2">Photography Services</span>
-            <div className="pl-3 space-y-2 border-l border-white/10">
-              {photographyCategories.map((cat) => (
-                <Link key={cat.id} to={cat.route} className="block text-xs text-neutral-300 py-1">
-                  {cat.title}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <Link to="/films" className="py-2 px-3 text-xs uppercase tracking-widest text-neutral-200 font-semibold">Films</Link>
-          <Link to="/portfolio" className="py-2 px-3 text-xs uppercase tracking-widest text-neutral-200 font-semibold">Portfolio</Link>
-          <Link to="/process" className="py-2 px-3 text-xs uppercase tracking-widest text-neutral-200 font-semibold">Our Process</Link>
-          <Link to="/contact" className="py-2 px-3 text-xs uppercase tracking-widest text-neutral-200 font-semibold">Contact</Link>
+        <div className="xl:hidden fixed inset-0 top-[65px] bg-[#0c0d0e] border-t border-white/10 p-6 overflow-y-auto z-40 flex flex-col justify-between shadow-2xl animate-house">
+          <div className="space-y-2">
+            <Link
+              to="/"
+              className={`block py-3 px-4 rounded-xl text-xs uppercase tracking-widest font-bold border transition-all ${
+                location.pathname === '/' ? 'bg-[#e4d5b7]/15 text-[#e4d5b7] border-[#e4d5b7]/40' : 'text-neutral-200 border-white/5 hover:bg-white/5'
+              }`}
+            >
+              Home
+            </Link>
 
-          <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
+            <Link
+              to="/about"
+              className={`block py-3 px-4 rounded-xl text-xs uppercase tracking-widest font-bold border transition-all ${
+                location.pathname === '/about' ? 'bg-[#e4d5b7]/15 text-[#e4d5b7] border-[#e4d5b7]/40' : 'text-neutral-200 border-white/5 hover:bg-white/5'
+              }`}
+            >
+              About Studio
+            </Link>
+
+            {/* Mobile Photography Categories Dropdown Group */}
+            <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/10">
+              <Link
+                to="/photography"
+                className="text-xs uppercase font-bold text-[#e4d5b7] font-mono-readout flex items-center justify-between mb-3"
+              >
+                <span>Photography Services</span>
+                <span>→</span>
+              </Link>
+              <div className="space-y-1 pl-2 border-l border-white/10">
+                {photographyCategories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={cat.route}
+                    className="block text-xs text-neutral-300 py-1.5 hover:text-white transition-colors"
+                  >
+                    • {cat.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <Link
+              to="/films"
+              className={`block py-3 px-4 rounded-xl text-xs uppercase tracking-widest font-bold border transition-all ${
+                location.pathname === '/films' ? 'bg-[#e4d5b7]/15 text-[#e4d5b7] border-[#e4d5b7]/40' : 'text-neutral-200 border-white/5 hover:bg-white/5'
+              }`}
+            >
+              4K Cinematography & Films
+            </Link>
+
+            <Link
+              to="/portfolio"
+              className={`block py-3 px-4 rounded-xl text-xs uppercase tracking-widest font-bold border transition-all ${
+                location.pathname === '/portfolio' ? 'bg-[#e4d5b7]/15 text-[#e4d5b7] border-[#e4d5b7]/40' : 'text-neutral-200 border-white/5 hover:bg-white/5'
+              }`}
+            >
+              Portfolio & Archives
+            </Link>
+
+            <Link
+              to="/process"
+              className={`block py-3 px-4 rounded-xl text-xs uppercase tracking-widest font-bold border transition-all ${
+                location.pathname === '/process' ? 'bg-[#e4d5b7]/15 text-[#e4d5b7] border-[#e4d5b7]/40' : 'text-neutral-200 border-white/5 hover:bg-white/5'
+              }`}
+            >
+              Our Process & App
+            </Link>
+
+            <Link
+              to="/contact"
+              className={`block py-3 px-4 rounded-xl text-xs uppercase tracking-widest font-bold border transition-all ${
+                location.pathname === '/contact' ? 'bg-[#e4d5b7]/15 text-[#e4d5b7] border-[#e4d5b7]/40' : 'text-neutral-200 border-white/5 hover:bg-white/5'
+              }`}
+            >
+              Contact Us
+            </Link>
+          </div>
+
+          <div className="pt-6 border-t border-white/10 flex flex-col gap-3 mt-6">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>WhatsApp Us</span>
+              <span>WhatsApp Consultation</span>
             </a>
+
             <button
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 onOpenBooking();
               }}
-              className="w-full py-3.5 rounded-full bg-[#e4d5b7] text-[#0c0d0e] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg"
+              className="w-full py-4 rounded-full bg-[#e4d5b7] text-[#0c0d0e] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl"
             >
               <Calendar className="w-4 h-4" />
-              <span>Book a Session</span>
+              <span>Book a Photoshoot Session</span>
             </button>
           </div>
         </div>
