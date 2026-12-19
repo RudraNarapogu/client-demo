@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ground-dark: #0c0d0e;
+    --paper-light: #efe9df;
+    --accent: #e4d5b7;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+  }
+
+  html {
+    background-color: #0c0d0e;
+    color: #e5e5e7;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+    scroll-behavior: auto !important; /* Managed by Lenis */
+  }
+
+  body {
+    background-color: #0c0d0e;
+    overflow-x: hidden;
+  }
+
+  /* Serif display word rule per House Style (Instrument Serif italic) */
+  .font-serif-italic {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* Monospace readout styling per House Style */
+  .font-mono-readout {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Scrolltide House Style Viewport Reveals Pattern (reveals.md) */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Section C: Portrait Grayscale to Color Reveal */
+.img-grayscale-reveal {
+  filter: grayscale(100%) brightness(85%);
+  transition: filter 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.img-grayscale-reveal:hover {
+  filter: grayscale(0%) brightness(105%);
+  transform: scale(1.05);
+}
+
+/* Section C: Fashion Clip-Path Mask Transition */
+.fashion-clip-mask {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+  transition: clip-path 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fashion-clip-mask:hover {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transform: scale(1.04);
+}
+
+/* Section C: Soft Maternity & Newborn Fade-Zoom */
+.soft-fade-zoom {
+  transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.soft-fade-zoom:hover {
+  transform: scale(1.03);
+}
+
+/* Hover tilt 3D perspective container */
+.perspective-card {
+  perspective: 1000px;
+}
+.card-tilt-inner {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+}
+
+/* Marquee infinite horizontal scrolling animation */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 35s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Custom scrollbar for dark house style */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0c0d0e;
+}
+::-webkit-scrollbar-thumb {
+  background: #26282b;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3e4146;
+}
+
+/* Lenis smooth scroll recommended CSS */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* House style animations & curves */
+.ease-house {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-marquee {
+    animation: none !important;
+  }
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
