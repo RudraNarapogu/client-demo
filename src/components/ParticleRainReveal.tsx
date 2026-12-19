@@ -4,8 +4,13 @@ import { Sparkles, Eye } from 'lucide-react';
 export const ParticleRainReveal: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isRevealed, setIsRevealed] = useState<boolean>(true);
+  const revealedRef = useRef<boolean>(true);
 
   const sampleImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1600&auto=format&fit=crop';
+
+  useEffect(() => {
+    revealedRef.current = isRevealed;
+  }, [isRevealed]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -13,9 +18,21 @@ export const ParticleRainReveal: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let animationFrameId = 0;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 800);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 500);
+    let curtainAlpha = revealedRef.current ? 0 : 0.9;
+
+    const handleResize = () => {
+      if (!canvas.parentElement) return;
+      width = canvas.width = canvas.parentElement.clientWidth;
+      height = canvas.height = canvas.parentElement.clientHeight;
+    };
+
+    window.addEventListener('resize', handleResize, { passive: true });
 
     const raindrops: { x: number; y: number; length: number; speed: number; opacity: number }[] = [];
     for (let i = 0; i < 45; i++) {
@@ -31,12 +48,15 @@ export const ParticleRainReveal: React.FC = () => {
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      if (!isRevealed) {
-        ctx.fillStyle = 'rgba(12, 13, 14, 0.9)';
+      // Smoothly transition curtain opacity without resetting raindrops
+      const targetAlpha = revealedRef.current ? 0 : 0.9;
+      curtainAlpha += (targetAlpha - curtainAlpha) * 0.08;
+
+      if (curtainAlpha > 0.01) {
+        ctx.fillStyle = `rgba(12, 13, 14, ${curtainAlpha.toFixed(3)})`;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Draw particle rain lines
       for (let i = 0; i < raindrops.length; i++) {
         const drop = raindrops[i];
         ctx.beginPath();
@@ -61,9 +81,10 @@ export const ParticleRainReveal: React.FC = () => {
     render();
 
     return () => {
+      window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [isRevealed]);
+  }, []);
 
   return (
     <section className="py-24 bg-[#0c0d0e] relative border-t border-white/[0.08]">
@@ -89,10 +110,10 @@ export const ParticleRainReveal: React.FC = () => {
 
             <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-10" />
 
-            <div className="absolute bottom-6 right-6 z-20">
+            <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-20">
               <button
                 onClick={() => setIsRevealed(!isRevealed)}
-                className="px-6 py-3 rounded-full bg-[#e4d5b7] text-[#0c0d0e] font-bold text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-white transition-all shadow-xl"
+                className="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-[#e4d5b7] text-[#0c0d0e] font-bold text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-white transition-all shadow-xl"
               >
                 <Eye className="w-4 h-4" />
                 <span>{isRevealed ? 'Hide Curtain' : 'Reveal Photo'}</span>

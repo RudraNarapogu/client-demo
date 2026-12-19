@@ -1,10 +1,9 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { STUDIO_CONTENT } from '../content';
-import { Scissors, Sparkles, ArrowRight, Grid } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 
 interface SparkleParticle {
-  id: number;
   x: number;
   y: number;
   vx: number;
@@ -18,6 +17,7 @@ export const DisciplinesScrollStage: React.FC = () => {
   const navigate = useNavigate();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const sparkCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tearingRef = useRef<boolean>(false);
 
   const [activeIdx, setActiveIdx] = useState<number>(0);
   const [stepProgress, setStepProgress] = useState<number>(0);
@@ -40,67 +40,71 @@ export const DisciplinesScrollStage: React.FC = () => {
 
       const rawIdx = p * totalCategories;
       const idx = Math.min(totalCategories - 1, Math.floor(rawIdx));
-      const stepP = rawIdx - idx;
+      const stepP = idx === totalCategories - 1 ? 0 : rawIdx - idx;
 
       setActiveIdx(idx);
       setStepProgress(stepP);
+
+      // Update ref without restarting the sparkle canvas effect
+      tearingRef.current = idx < totalCategories - 1 && stepP > 0.45 && stepP < 0.95;
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, [totalCategories]);
 
-  // Canvas Sparkles Effect Generator along the paper tear seam
+  // Canvas Sparkles Effect Generator along the horizontal jagged tear seam
   useEffect(() => {
     const canvas = sparkCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let animationFrameId = 0;
     let width = (canvas.width = canvas.parentElement?.clientWidth || 800);
     let height = (canvas.height = canvas.parentElement?.clientHeight || 500);
 
     const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
+      if (!canvas.parentElement) return;
       width = canvas.width = canvas.parentElement.clientWidth;
       height = canvas.height = canvas.parentElement.clientHeight;
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     const sparkles: SparkleParticle[] = [];
-    let particleId = 0;
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // If paper is tearing (stepProgress between 0.45 and 0.95), emit sparkles along diagonal seam
-      const isTearing = stepProgress > 0.45 && stepProgress < 0.95;
-
-      if (isTearing) {
-        // Emit 3 new sparkles per frame along the diagonal tear line
+      if (tearingRef.current && sparkles.length < 180) {
+        // Emit sparkles along the middle horizontal jagged paper tear seam
         for (let k = 0; k < 3; k++) {
-          const t = Math.random(); // 0 to 1 along diagonal
+          const t = Math.random();
           const tearX = t * width;
-          const tearY = (1 - t) * height; // Diagonal line from bottom-left to top-right
+          const tearY = height * 0.49 + (Math.random() - 0.5) * 34;
 
           sparkles.push({
-            id: particleId++,
-            x: tearX + (Math.random() - 0.5) * 30,
-            y: tearY + (Math.random() - 0.5) * 30,
-            vx: (Math.random() - 0.5) * 3,
-            vy: (Math.random() - 0.5) * 3 - 1,
-            size: Math.random() * 3.5 + 1.5,
+            x: tearX,
+            y: tearY,
+            vx: (Math.random() - 0.5) * 2.8,
+            vy: (Math.random() - 0.5) * 2.8 - 0.6,
+            size: Math.random() * 2.8 + 1.2,
             alpha: 1,
             color: Math.random() > 0.3 ? '#e4d5b7' : '#ffffff',
           });
         }
       }
 
-      // Render and update sparkles
       for (let i = sparkles.length - 1; i >= 0; i--) {
         const sp = sparkles[i];
         ctx.beginPath();
@@ -113,13 +117,15 @@ export const DisciplinesScrollStage: React.FC = () => {
 
         sp.x += sp.vx;
         sp.y += sp.vy;
-        sp.alpha -= 0.025;
+        sp.alpha -= 0.028;
 
         if (sp.alpha <= 0) {
           sparkles.splice(i, 1);
         }
       }
 
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
       animationFrameId = requestAnimationFrame(render);
     };
 
@@ -129,9 +135,24 @@ export const DisciplinesScrollStage: React.FC = () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [stepProgress]);
+  }, []);
 
   const activeCategory = categories[activeIdx];
+  const isLastActive = activeIdx === totalCategories - 1;
+
+  // Paper tearing parameters for the current active card (never tear the final card)
+  const tearProgress = !isLastActive && stepProgress > 0.45 ? (stepProgress - 0.45) / 0.5 : 0;
+  const tearAmount = Math.min(100, Math.max(0, tearProgress * 100));
+
+  // Next image emerging cleanly behind the tear
+  const nextScale = 0.88 + Math.min(0.12, Math.max(0, stepProgress - 0.2) * 0.2);
+  const nextOpacity = Math.min(1, Math.max(0, (stepProgress - 0.2) / 0.45));
+
+  // Jagged paper fiber polygon clip paths
+  const topPaperMask =
+    'polygon(0 0, 100% 0, 100% 46%, 88% 52%, 74% 45%, 60% 54%, 46% 47%, 32% 53%, 18% 46%, 0 52%)';
+  const bottomPaperMask =
+    'polygon(0 52%, 18% 46%, 32% 53%, 46% 47%, 60% 54%, 74% 45%, 88% 52%, 100% 46%, 100% 100%, 0 100%)';
 
   return (
     <section
@@ -139,17 +160,17 @@ export const DisciplinesScrollStage: React.FC = () => {
       className="relative min-h-[380svh] bg-[#0c0d0e] border-t border-white/[0.08]"
     >
       {/* Pinned Viewport Container */}
-      <div className="sticky top-0 h-[100svh] flex flex-col justify-between py-12 overflow-hidden">
+      <div className="sticky top-0 h-[100svh] flex flex-col justify-between pt-20 pb-6 sm:pt-24 sm:pb-10 overflow-hidden">
         {/* Stage Header */}
-        <div className="max-w-7xl mx-auto px-6 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-6 z-20">
+        <div className="max-w-7xl mx-auto px-6 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4 z-20">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e4d5b7]/10 border border-[#e4d5b7]/30 mb-3 text-[#e4d5b7]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#e4d5b7]/10 border border-[#e4d5b7]/30 mb-2 text-[#e4d5b7]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span className="text-[11px] font-mono-readout uppercase tracking-wider">
+              <span className="text-[10px] sm:text-[11px] font-mono-readout uppercase tracking-wider">
                 PAPER TEARING & SPARKLES REVEAL DECK
               </span>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
               Photography <span className="font-serif-italic text-[#e4d5b7]">Disciplines</span>
             </h2>
           </div>
@@ -161,9 +182,9 @@ export const DisciplinesScrollStage: React.FC = () => {
             </span>
             <span className="text-neutral-500">/ {String(totalCategories).padStart(2, '0')}</span>
 
-            <div className="w-36 h-1 bg-white/10 rounded-full overflow-hidden relative">
+            <div className="w-32 sm:w-36 h-1 bg-white/10 rounded-full overflow-hidden relative">
               <div
-                className="absolute top-0 bottom-0 left-0 bg-[#e4d5b7] transition-transform duration-75 origin-left"
+                className="absolute top-0 bottom-0 left-0 bg-[#e4d5b7] origin-left will-change-transform w-full"
                 style={{ transform: `scaleX(${stageProgress})` }}
               />
             </div>
@@ -171,46 +192,41 @@ export const DisciplinesScrollStage: React.FC = () => {
         </div>
 
         {/* Paper Tearing Stage with Sparkles Burst Canvas */}
-        <div className="max-w-7xl mx-auto px-6 w-full flex-1 flex flex-col lg:flex-row items-center justify-between gap-12 my-auto z-20">
+        <div className="max-w-7xl mx-auto px-6 w-full flex-1 min-h-0 flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-6 lg:gap-12 my-4 z-20">
           {/* Paper Frame Stage Container */}
-          <div className="relative w-full lg:w-3/5 aspect-[16/10] rounded-[28px] overflow-hidden bg-black border border-white/15 shadow-2xl">
+          <div className="relative w-full lg:w-3/5 aspect-[16/10] max-h-[42svh] lg:max-h-[58svh] rounded-[24px] sm:rounded-[28px] overflow-hidden bg-black border border-white/15 shadow-2xl">
             {/* Sparkles Emitter Canvas along paper tear seam */}
             <canvas
               ref={sparkCanvasRef}
               className="absolute inset-0 pointer-events-none z-30"
             />
 
+            {/* Static Discipline Badge so it never clips during tear rotation */}
+            <span className="absolute top-4 left-4 sm:top-6 sm:left-6 z-40 pointer-events-none px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-mono-readout text-[#e4d5b7] border border-white/10 uppercase shadow-lg">
+              DISCIPLINE {String(activeIdx + 1).padStart(2, '0')} • {activeCategory.id}
+            </span>
+
             {categories.map((cat, idx) => {
               const isCurrent = idx === activeIdx;
               const isNext = idx === activeIdx + 1;
 
-              // Paper tearing parameters
-              // Starts tearing at stepProgress > 0.45
-              const tearProgress = isCurrent && stepProgress > 0.45 ? (stepProgress - 0.45) * 1.8 : 0;
-              const tearAmount = Math.min(100, tearProgress * 100);
+              if (!isCurrent && !isNext) return null;
 
-              const nextScale = isCurrent ? 0.85 + Math.min(0.15, stepProgress * 0.3) : 0.85;
-              const nextOpacity = isCurrent ? Math.min(1, stepProgress * 1.8) : 0;
-
-              if (idx !== activeIdx && idx !== activeIdx + 1) return null;
-
-              // Jagged paper fiber polygon clip paths
-              const topPaperMask = 'polygon(0 0, 100% 0, 100% 46%, 88% 52%, 74% 45%, 60% 54%, 46% 47%, 32% 53%, 18% 46%, 0 52%)';
-              const bottomPaperMask = 'polygon(0 52%, 18% 46%, 32% 53%, 46% 47%, 60% 54%, 74% 45%, 88% 52%, 100% 46%, 100% 100%, 0 100%)';
+              const heroSrc = cat.heroImage || cat.imageUrl;
 
               return (
                 <div key={cat.id} className="absolute inset-0">
                   {/* Next Image Behind (Emerging through paper tear) */}
                   {isNext && (
                     <div
-                      className="absolute inset-0 z-0 transition-all duration-100 ease-out"
+                      className="absolute inset-0 z-0 will-change-transform"
                       style={{
                         transform: `scale(${nextScale})`,
                         opacity: nextOpacity,
                       }}
                     >
                       <img
-                        src={cat.heroImage || cat.imageUrl}
+                        src={heroSrc}
                         alt={cat.title}
                         className="w-full h-full object-cover filter contrast-105"
                       />
@@ -221,38 +237,37 @@ export const DisciplinesScrollStage: React.FC = () => {
                   {/* Active Paper Top Half (Tears, rotates & curls up-left) */}
                   {isCurrent && (
                     <div
-                      className="absolute inset-0 z-10 transition-transform duration-75 ease-out filter drop-shadow-2xl"
+                      className="absolute inset-0 z-10 will-change-transform"
                       style={{
-                        clipPath: topPaperMask,
-                        transform: `translate3d(${-tearAmount * 0.7}%, ${-tearAmount * 0.5}%, 0) rotate(${-tearAmount * 0.08}deg)`,
-                        opacity: tearAmount > 95 ? 0 : 1,
+                        clipPath: tearAmount > 0 ? topPaperMask : 'none',
+                        transform:
+                          tearAmount > 0
+                            ? `translate3d(${-tearAmount * 0.65}%, ${-tearAmount * 0.45}%, 0) rotate(${-tearAmount * 0.08}deg)`
+                            : 'translate3d(0, 0, 0)',
+                        opacity: tearAmount >= 98 ? 0 : 1,
                       }}
                     >
                       <img
-                        src={cat.heroImage || cat.imageUrl}
+                        src={heroSrc}
                         alt={cat.title}
                         className="w-full h-full object-cover filter contrast-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0e] via-transparent to-transparent opacity-60 pointer-events-none" />
-
-                      <span className="absolute top-6 left-6 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-mono-readout text-[#e4d5b7] border border-white/10 uppercase shadow-lg">
-                        DISCIPLINE 0{idx + 1} • {cat.id}
-                      </span>
                     </div>
                   )}
 
                   {/* Active Paper Bottom Half (Tears, rotates & curls down-right) */}
-                  {isCurrent && (
+                  {isCurrent && tearAmount > 0 && (
                     <div
-                      className="absolute inset-0 z-10 transition-transform duration-75 ease-out filter drop-shadow-2xl"
+                      className="absolute inset-0 z-10 will-change-transform"
                       style={{
                         clipPath: bottomPaperMask,
-                        transform: `translate3d(${tearAmount * 0.7}%, ${tearAmount * 0.5}%, 0) rotate(${tearAmount * 0.08}deg)`,
-                        opacity: tearAmount > 95 ? 0 : 1,
+                        transform: `translate3d(${tearAmount * 0.65}%, ${tearAmount * 0.45}%, 0) rotate(${tearAmount * 0.08}deg)`,
+                        opacity: tearAmount >= 98 ? 0 : 1,
                       }}
                     >
                       <img
-                        src={cat.heroImage || cat.imageUrl}
+                        src={heroSrc}
                         alt={cat.title}
                         className="w-full h-full object-cover filter contrast-105"
                       />
@@ -265,23 +280,23 @@ export const DisciplinesScrollStage: React.FC = () => {
           </div>
 
           {/* Active Category Story Content */}
-          <div className="w-full lg:w-2/5 space-y-6">
+          <div className="w-full lg:w-2/5 space-y-3 sm:space-y-5">
             <span className="px-3.5 py-1 rounded-full bg-[#e4d5b7]/15 text-[#e4d5b7] text-[10px] font-mono-readout uppercase font-bold tracking-wider inline-block">
               {activeCategory.subtitle}
             </span>
 
-            <h3 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
+            <h3 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
               {activeCategory.title}
             </h3>
 
-            <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+            <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed line-clamp-3 sm:line-clamp-none">
               {activeCategory.description}
             </p>
 
-            <div className="pt-4">
+            <div className="pt-2">
               <button
                 onClick={() => navigate(activeCategory.route)}
-                className="px-8 py-4 rounded-full bg-[#e4d5b7] text-[#0c0d0e] font-bold text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-white transition-all shadow-xl"
+                className="px-7 py-3.5 rounded-full bg-[#e4d5b7] text-[#0c0d0e] font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 hover:bg-white transition-all shadow-xl"
               >
                 <span>Explore Dedicated Page</span>
                 <ArrowRight className="w-4 h-4" />
@@ -291,12 +306,12 @@ export const DisciplinesScrollStage: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between text-[11px] font-mono-readout text-neutral-500 z-20">
+        <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between text-[10px] sm:text-[11px] font-mono-readout text-neutral-500 z-20">
           <span className="flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-[#e4d5b7]" />
             SCROLL TO TEAR PAPER & EMIT SPARKLES
           </span>
-          <span className="hidden sm:inline">9 DISCIPLINES IN SEQUENCE</span>
+          <span className="hidden sm:inline">{totalCategories} DISCIPLINES IN SEQUENCE</span>
         </div>
       </div>
     </section>

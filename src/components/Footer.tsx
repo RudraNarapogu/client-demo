@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { STUDIO_CONTENT } from '../content';
+import { getLenis } from '../hooks/useLenis';
 import { Camera, ArrowUp, Phone, Mail, MapPin, MessageSquare, Instagram, Facebook, Youtube } from 'lucide-react';
 
 interface FooterProps {
@@ -9,7 +10,12 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = () => {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const lenis = getLenis();
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const whatsappUrl = `https://wa.me/${STUDIO_CONTENT.brand.whatsappPhone}?text=${encodeURIComponent(
@@ -100,7 +106,7 @@ export const Footer: React.FC<FooterProps> = () => {
 
         {/* Bottom Strip: Legal & Back-To-Top */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono-readout">
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 text-center md:text-left">
             <span>© {new Date().getFullYear()} AURA STUDIO HYDERABAD. ALL RIGHTS RESERVED.</span>
             <span className="hover:text-white cursor-pointer transition-colors">Privacy Policy</span>
             <span className="hover:text-white cursor-pointer transition-colors">Terms & Conditions</span>
@@ -108,7 +114,7 @@ export const Footer: React.FC<FooterProps> = () => {
 
           <button
             onClick={scrollToTop}
-            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white flex items-center justify-center transition-all"
+            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white flex items-center justify-center transition-all shrink-0"
             title="Back to Top"
           >
             <ArrowUp className="w-4 h-4" />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Smartphone, CheckCircle, Clock, ShieldCheck, Zap, Lock } from 'lucide-react';
+import { Smartphone, CheckCircle, Clock, ShieldCheck } from 'lucide-react';
 
 export const AppJourneyShowcase: React.FC = () => {
   const steps = [
@@ -86,6 +86,51 @@ export const AppJourneyShowcase: React.FC = () => {
             <p className="text-xs text-neutral-400 font-light leading-relaxed">
               Every status update, travel bill transparency, 24h teaser, and gallery milestone reaches you on your phone before you think to ask.
             </p>
+          </div>
+        </div>
+
+        {/* 5-Step Journey Timeline */}
+        <div className="mb-16" data-reveal>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="text-[11px] font-mono-readout text-[#e4d5b7] uppercase tracking-wider block mb-2">
+                HOW WE TAKE CARE OF IT
+              </span>
+              <h3 className="text-2xl sm:text-4xl font-bold text-white">
+                From Booking to <span className="font-serif-italic text-[#e4d5b7]">Heirloom Album</span>
+              </h3>
+            </div>
+            <span className="text-[11px] font-mono-readout text-neutral-500 uppercase tracking-wider">
+              5 CLEAR MILESTONES
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
+            {steps.map((step, idx) => (
+              <div
+                key={step.num}
+                data-reveal
+                style={{ '--i': idx } as React.CSSProperties}
+                className="h-full p-6 rounded-[24px] bg-white/[0.02] border border-white/[0.08] hover:border-[#e4d5b7]/40 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <span className="text-lg font-bold font-mono-readout text-[#e4d5b7]">
+                      {step.num}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#e4d5b7]/10 border border-[#e4d5b7]/25 text-[9px] font-mono-readout text-[#e4d5b7] uppercase tracking-wider whitespace-nowrap">
+                      {step.badge}
+                    </span>
+                  </div>
+                  <h4 className="text-base font-bold text-white mb-2 leading-snug">
+                    {step.title}
+                  </h4>
+                  <p className="text-xs text-neutral-400 font-light leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 

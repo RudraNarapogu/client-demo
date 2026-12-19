@@ -1,5 +1,6 @@
 import React from 'react';
 import { CategoryGrid } from '../components/CategoryGrid';
+import { DisciplinesScrollStage } from '../components/DisciplinesScrollStage';
 
 interface PhotographyOverviewPageProps {
   onOpenBooking: () => void;
@@ -21,6 +22,9 @@ export const PhotographyOverviewPage: React.FC<PhotographyOverviewPageProps> = (
       </div>
 
       <CategoryGrid />
+
+      {/* Interactive Paper-Tear & Sparkles Reveal Deck */}
+      <DisciplinesScrollStage />
     </div>
   );
 };

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { PortfolioItem } from '../types';
 import { StudioApi } from '../services/api';
-import { Maximize2, Loader2, X, Camera, MapPin, Layers, Sparkles } from 'lucide-react';
+import { getLenis } from '../hooks/useLenis';
+import { Maximize2, Loader2, X, Camera, MapPin, Layers } from 'lucide-react';
 
 export const PortfolioSection: React.FC = () => {
   const [items, setItems] = useState<PortfolioItem[]>([]);
@@ -12,11 +13,28 @@ export const PortfolioSection: React.FC = () => {
   const categories = [
     { id: 'all', label: 'All Archives' },
     { id: 'weddings', label: 'Weddings' },
-    { id: 'birthdays', label: 'Birthdays & Galas' },
-    { id: 'architecture', label: 'Architecture' },
-    { id: 'fashion', label: 'High Fashion' },
-    { id: 'portrait', label: 'Portraits' },
+    { id: 'pre-wedding', label: 'Pre-Wedding' },
+    { id: 'portraits', label: 'Portraits' },
+    { id: 'events', label: 'Events & Galas' },
+    { id: 'maternity', label: 'Maternity' },
   ];
+
+  useEffect(() => {
+    if (!selectedItem) return;
+    const lenis = getLenis();
+    document.body.style.overflow = 'hidden';
+    lenis?.stop();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedItem(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+      lenis?.start();
+    };
+  }, [selectedItem]);
 
   useEffect(() => {
     fetchWorks(activeCategory);
@@ -73,6 +91,12 @@ export const PortfolioSection: React.FC = () => {
             <span className="text-xs font-mono-readout tracking-widest uppercase">
               Querying API Archive...
             </span>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="py-20 text-center rounded-[28px] bg-white/[0.02] border border-white/[0.08]">
+            <p className="text-sm text-neutral-400 font-light">
+              No archived commissions found for this category yet.
+            </p>
           </div>
         ) : (
           /* Portfolio Cards Grid with Animated Lens Pan & 3D Tilt */
@@ -140,11 +164,22 @@ export const PortfolioSection: React.FC = () => {
 
       {/* High Resolution Lightbox & Camera Capture Modal */}
       {selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl">
-          <div className="relative w-full max-w-4xl rounded-[28px] bg-[#141517] border border-white/20 overflow-hidden shadow-2xl animate-house">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedItem.title}
+          onClick={() => setSelectedItem(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-2xl animate-house"
+        >
+          <div
+            data-lenis-prevent
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#141517] border border-white/20 shadow-2xl"
+          >
             <button
               onClick={() => setSelectedItem(null)}
-              className="absolute top-6 right-6 z-10 w-10 h-10 rounded-full bg-black/70 text-white border border-white/20 flex items-center justify-center hover:bg-white hover:text-black transition-all"
+              aria-label="Close specs view"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-10 h-10 rounded-full bg-black/70 text-white border border-white/20 flex items-center justify-center hover:bg-white hover:text-black transition-all"
             >
               <X className="w-5 h-5" />
             </button>

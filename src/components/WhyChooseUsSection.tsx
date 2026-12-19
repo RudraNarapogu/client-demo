@@ -32,7 +32,7 @@ export const WhyChooseUsSection: React.FC = () => {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 mb-4">
             <ShieldCheck className="w-3.5 h-3.5 text-[#e4d5b7]" />
             <span className="text-[11px] font-mono-readout text-[#e4d5b7] uppercase tracking-wider">
-              7 PILLARS OF EXCELLENCE
+              PILLARS OF EXCELLENCE
             </span>
           </div>
           <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">
@@ -43,13 +43,13 @@ export const WhyChooseUsSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 7 Pillars Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* 4 Pillars Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
           {STUDIO_CONTENT.whyChooseUs.map((pillar, idx) => (
             <div
               key={idx}
               data-reveal
-              style={{ '--i': idx % 3 } as React.CSSProperties}
+              style={{ '--i': idx % 4 } as React.CSSProperties}
               className="p-8 rounded-[28px] bg-white/[0.02] border border-white/[0.08] hover:border-[#e4d5b7]/40 transition-all duration-300"
             >
               <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-6">

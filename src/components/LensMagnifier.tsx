@@ -1,19 +1,45 @@
 import React, { useState, useRef } from 'react';
-import { Camera, Sparkles } from 'lucide-react';
+import { Camera } from 'lucide-react';
 
 export const LensMagnifier: React.FC = () => {
-  const [lensPos, setLensPos] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+  const [lensPos, setLensPos] = useState<{ x: number; y: number; px: number; py: number; w: number; h: number }>({
+    x: 50,
+    y: 50,
+    px: 0,
+    py: 0,
+    w: 0,
+    h: 0,
+  });
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const sampleImg = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1600&auto=format&fit=crop';
+  const zoom = 2.5;
+  const lensSize = 176; // 44 * 4px
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const updateLens = (clientX: number, clientY: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setLensPos({ x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) });
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const px = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const py = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    setLensPos({
+      x: (px / rect.width) * 100,
+      y: (py / rect.height) * 100,
+      px,
+      py,
+      w: rect.width,
+      h: rect.height,
+    });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => updateLens(e.clientX, e.clientY);
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length > 0) {
+      updateLens(e.touches[0].clientX, e.touches[0].clientY);
+    }
   };
 
   return (
@@ -39,30 +65,44 @@ export const LensMagnifier: React.FC = () => {
         <div className="max-w-3xl mx-auto">
           <div
             ref={containerRef}
-            onMouseEnter={() => setIsHovered(true)}
+            onMouseEnter={(e) => {
+              setIsHovered(true);
+              updateLens(e.clientX, e.clientY);
+            }}
             onMouseLeave={() => setIsHovered(false)}
             onMouseMove={handleMouseMove}
-            className="relative aspect-[4/5] rounded-[28px] overflow-hidden bg-neutral-900 border border-white/15 cursor-crosshair shadow-2xl"
+            onTouchStart={(e) => {
+              setIsHovered(true);
+              if (e.touches.length > 0) updateLens(e.touches[0].clientX, e.touches[0].clientY);
+            }}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={() => setIsHovered(false)}
+            className="relative aspect-[4/5] rounded-[28px] overflow-hidden bg-neutral-900 border border-white/15 cursor-crosshair shadow-2xl touch-none"
           >
             <img
               src={sampleImg}
               alt="Medium Format Bridal Detail"
-              className="w-full h-full object-cover filter contrast-105"
+              draggable={false}
+              className="w-full h-full object-cover filter contrast-105 select-none pointer-events-none"
             />
 
             {/* Lens Glass Magnifier Circle */}
-            {isHovered && (
+            {isHovered && lensPos.w > 0 && (
               <div
-                className="absolute w-44 h-44 rounded-full border-2 border-[#e4d5b7] shadow-2xl pointer-events-none overflow-hidden transform -translate-x-1/2 -translate-y-1/2 z-20 backdrop-blur-sm"
+                className="absolute rounded-full border-2 border-[#e4d5b7] shadow-2xl pointer-events-none overflow-hidden z-20"
                 style={{
+                  width: `${lensSize}px`,
+                  height: `${lensSize}px`,
                   left: `${lensPos.x}%`,
                   top: `${lensPos.y}%`,
+                  transform: 'translate(-50%, -50%)',
                   backgroundImage: `url(${sampleImg})`,
-                  backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
-                  backgroundSize: '280%',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: `${lensPos.w * zoom}px ${lensPos.h * zoom}px`,
+                  backgroundPosition: `${-(lensPos.px * zoom - lensSize / 2)}px ${-(lensPos.py * zoom - lensSize / 2)}px`,
                 }}
               >
-                <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/80 text-[8px] font-mono-readout text-[#e4d5b7]">
+                <div className="absolute top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/80 text-[8px] font-mono-readout text-[#e4d5b7] whitespace-nowrap">
                   2.5X MACRO LENS
                 </div>
               </div>

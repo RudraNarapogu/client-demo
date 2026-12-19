@@ -14,24 +14,24 @@ export const QuoteCalculator: React.FC<QuoteCalculatorProps> = ({ onProceedWithQ
   const [includeDrone, setIncludeDrone] = useState<boolean>(true);
   const [includeMonograph, setIncludeMonograph] = useState<boolean>(true);
 
-  // Dynamic price calculation engine
+  // Dynamic price calculation engine (INR)
   const baseRates = {
-    wedding: 3500,
-    editorial: 4500,
-    architecture: 3800,
+    wedding: 120000,
+    editorial: 85000,
+    architecture: 75000,
   };
 
   const perDayRate = baseRates[eventType];
-  const crewCostPerMemberPerDay = 600;
+  const crewCostPerMemberPerDay = 25000;
 
-  const addOnExpressTeaser = includeExpressTeaser ? 800 : 0;
-  const addOnDrone = includeDrone ? 1200 : 0;
-  const addOnMonograph = includeMonograph ? 1500 : 0;
+  const addOnExpressTeaser = includeExpressTeaser ? 15000 : 0;
+  const addOnDrone = includeDrone ? 25000 : 0;
+  const addOnMonograph = includeMonograph ? 35000 : 0;
 
   const totalCalculated =
     perDayRate * days + (crewSize - 1) * crewCostPerMemberPerDay * days + addOnExpressTeaser + addOnDrone + addOnMonograph;
 
-  const formattedTotal = `€${totalCalculated.toLocaleString()}`;
+  const formattedTotal = `₹${totalCalculated.toLocaleString('en-IN')}`;
   const summaryText = `${days}-Day ${eventType.toUpperCase()} Commission • ${crewSize} Crew Leads • ${
     includeExpressTeaser ? '24h Teaser • ' : ''
   }${includeDrone ? 'Aerial Drone • ' : ''}${includeMonograph ? 'Archival Monograph' : ''}`;
@@ -122,7 +122,7 @@ export const QuoteCalculator: React.FC<QuoteCalculatorProps> = ({ onProceedWithQ
                 </label>
                 <div className="space-y-2 text-xs">
                   <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-white/20">
-                    <span className="text-neutral-300">24-Hour Express Teaser Gallery (+€800)</span>
+                    <span className="text-neutral-300">24-Hour Express Teaser Gallery (+₹15,000)</span>
                     <input
                       type="checkbox"
                       checked={includeExpressTeaser}
@@ -132,7 +132,7 @@ export const QuoteCalculator: React.FC<QuoteCalculatorProps> = ({ onProceedWithQ
                   </label>
 
                   <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-white/20">
-                    <span className="text-neutral-300">Aerial Drone Spatial Cinematography (+€1,200)</span>
+                    <span className="text-neutral-300">Aerial Drone Spatial Cinematography (+₹25,000)</span>
                     <input
                       type="checkbox"
                       checked={includeDrone}
@@ -142,7 +142,7 @@ export const QuoteCalculator: React.FC<QuoteCalculatorProps> = ({ onProceedWithQ
                   </label>
 
                   <label className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-white/20">
-                    <span className="text-neutral-300">Hand-bound Japanese Monograph Album (+€1,500)</span>
+                    <span className="text-neutral-300">Hand-bound Japanese Monograph Album (+₹35,000)</span>
                     <input
                       type="checkbox"
                       checked={includeMonograph}
@@ -174,7 +174,7 @@ export const QuoteCalculator: React.FC<QuoteCalculatorProps> = ({ onProceedWithQ
                   </div>
                   <div className="flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-[#e4d5b7]" />
-                    <span>Zero hidden travel fees within Europe</span>
+                    <span>Zero hidden travel fees inside Hyderabad ORR</span>
                   </div>
                 </div>
               </div>

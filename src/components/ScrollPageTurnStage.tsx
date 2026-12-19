@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { BookOpen, Sparkles, MapPin } from 'lucide-react';
+import { BookOpen, MapPin } from 'lucide-react';
 
 interface BookPageData {
   id: number;
@@ -55,37 +55,43 @@ export const ScrollPageTurnStage: React.FC = () => {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
-  // Calculate 3D page flip angle based on scroll progress (0 to -180 deg)
-  // Page 1 flips from p=0.15 to p=0.5
-  const page1Angle = Math.min(0, Math.max(-180, (-(scrollProgress - 0.15) / 0.35) * 180));
-  // Page 2 flips from p=0.55 to p=0.9
-  const page2Angle = Math.min(0, Math.max(-180, (-(scrollProgress - 0.55) / 0.35) * 180));
+  // Leaf 1 flips right→left across the center spine from p=0.15 to p=0.50
+  const leaf1Progress = Math.min(1, Math.max(0, (scrollProgress - 0.15) / 0.35));
+  const leaf1Angle = -leaf1Progress * 180;
 
-  const activePageIdx = scrollProgress < 0.5 ? 0 : scrollProgress < 0.85 ? 1 : 2;
+  // Leaf 2 flips right→left across the center spine from p=0.55 to p=0.90
+  const leaf2Progress = Math.min(1, Math.max(0, (scrollProgress - 0.55) / 0.35));
+  const leaf2Angle = -leaf2Progress * 180;
+
+  const activePageIdx = leaf2Progress > 0.5 ? 2 : leaf1Progress > 0.5 ? 1 : 0;
   const activePage = bookPages[activePageIdx];
 
   return (
     <section
       ref={stageRef}
-      className="relative min-h-[320svh] bg-[#08090a] border-t border-white/[0.08]"
+      className="relative min-h-[300svh] bg-[#08090a] border-t border-white/[0.08]"
     >
       {/* Pinned Stage Container */}
-      <div className="sticky top-0 h-[100svh] flex flex-col justify-between py-12 overflow-hidden">
+      <div className="sticky top-0 h-[100svh] flex flex-col justify-between pt-20 pb-6 sm:pt-24 sm:pb-10 overflow-hidden">
         {/* Stage Header */}
-        <div className="max-w-7xl mx-auto px-6 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-6 z-20">
+        <div className="max-w-7xl mx-auto px-6 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4 z-20">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 mb-3 text-[#e4d5b7]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 mb-2 text-[#e4d5b7]">
               <BookOpen className="w-3.5 h-3.5" />
-              <span className="text-[11px] font-mono-readout uppercase tracking-wider">
+              <span className="text-[10px] sm:text-[11px] font-mono-readout uppercase tracking-wider">
                 SCROLL-DRIVEN 3D PAGE TURNING ALBUM
               </span>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
               Heirloom <span className="font-serif-italic text-[#e4d5b7]">Monograph Album</span>
             </h2>
           </div>
@@ -99,76 +105,151 @@ export const ScrollPageTurnStage: React.FC = () => {
 
             <div className="w-32 h-1 bg-white/10 rounded-full overflow-hidden relative">
               <div
-                className="absolute top-0 bottom-0 left-0 bg-[#e4d5b7] transition-transform duration-75 origin-left"
+                className="absolute top-0 bottom-0 left-0 bg-[#e4d5b7] origin-left will-change-transform w-full"
                 style={{ transform: `scaleX(${scrollProgress})` }}
               />
             </div>
           </div>
         </div>
 
-        {/* 3D Book Stage Container */}
+        {/* 3D Book Stage Container — no overflow-hidden on perspective wrapper so flips never clip */}
         <div className="max-w-5xl mx-auto px-6 w-full my-auto z-20">
-          <div className="relative aspect-[16/9] rounded-[28px] bg-[#141517] border border-white/15 p-4 sm:p-8 shadow-2xl overflow-hidden perspective-card">
-            {/* Base Book Underlay (Spread 3) */}
-            <div className="grid grid-cols-2 gap-4 h-full relative z-0">
-              <div className="relative rounded-2xl overflow-hidden bg-black border border-white/10">
-                <img src={bookPages[2].leftImg} alt="Spread 3 Left" className="w-full h-full object-cover" />
-              </div>
-              <div className="relative rounded-2xl overflow-hidden bg-black border border-white/10">
-                <img src={bookPages[2].rightImg} alt="Spread 3 Right" className="w-full h-full object-cover" />
-              </div>
-            </div>
-
-            {/* Turning Page 2 (Flips on scroll) */}
+          <div className="relative aspect-[16/9] max-h-[56svh] mx-auto rounded-[24px] sm:rounded-[28px] bg-[#141517] border border-white/15 p-3 sm:p-6 shadow-2xl">
             <div
-              className="absolute inset-4 sm:inset-8 z-10 origin-left transition-transform duration-75 ease-out transform-style-preserve-3d"
-              style={{
-                transform: `rotateY(${page2Angle}deg)`,
-                backfaceVisibility: 'hidden',
-              }}
+              className="relative w-full h-full"
+              style={{ perspective: '1600px' }}
             >
-              <div className="grid grid-cols-2 gap-4 h-full">
-                <div className="relative rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl">
-                  <img src={bookPages[1].leftImg} alt="Spread 2 Left" className="w-full h-full object-cover" />
-                </div>
-                <div className="relative rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl">
-                  <img src={bookPages[1].rightImg} alt="Spread 2 Right" className="w-full h-full object-cover" />
-                </div>
-              </div>
-            </div>
-
-            {/* Turning Page 1 (Flips on scroll) */}
-            <div
-              className="absolute inset-4 sm:inset-8 z-20 origin-left transition-transform duration-75 ease-out transform-style-preserve-3d"
-              style={{
-                transform: `rotateY(${page1Angle}deg)`,
-                backfaceVisibility: 'hidden',
-              }}
-            >
-              <div className="grid grid-cols-2 gap-4 h-full">
-                <div className="relative rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl">
-                  <img src={bookPages[0].leftImg} alt="Spread 1 Left" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-3 left-3 px-3 py-1 rounded bg-black/70 backdrop-blur-md text-[10px] font-mono-readout text-[#e4d5b7]">
+              {/* Static Base Spread: Left = Spread 1 Left, Right = Spread 3 Right */}
+              <div className="grid grid-cols-2 gap-0 h-full w-full rounded-xl sm:rounded-2xl overflow-hidden shadow-inner bg-black">
+                {/* Base Left Page (Spread 1 Left) */}
+                <div className="relative h-full overflow-hidden border-r border-black/40">
+                  <img
+                    src={bookPages[0].leftImg}
+                    alt="Spread 1 Left"
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="hidden sm:inline-block absolute bottom-3 left-3 px-2.5 py-1 rounded bg-black/70 backdrop-blur-md text-[10px] font-mono-readout text-[#e4d5b7]">
                     ALBUM SPREAD 01
                   </span>
                 </div>
-                <div className="relative rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl">
-                  <img src={bookPages[0].rightImg} alt="Spread 1 Right" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-3 right-3 px-3 py-1 rounded bg-black/70 backdrop-blur-md text-[10px] font-mono-readout text-[#e4d5b7]">
-                    JAPANESE LINEN BINDING
+
+                {/* Base Right Page (Spread 3 Right) */}
+                <div className="relative h-full overflow-hidden border-l border-black/40">
+                  <img
+                    src={bookPages[2].rightImg}
+                    alt="Spread 3 Right"
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="hidden sm:inline-block absolute bottom-3 right-3 px-2.5 py-1 rounded bg-black/70 backdrop-blur-md text-[10px] font-mono-readout text-[#e4d5b7]">
+                    ALBUM SPREAD 03
                   </span>
                 </div>
               </div>
-            </div>
 
-            {/* Book Spine Shadow Overlay */}
-            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-8 bg-gradient-to-r from-black/70 via-black/20 to-black/70 pointer-events-none z-30" />
+              {/* Turning Leaf 2 (Front: Spread 2 Right, Back: Spread 3 Left) */}
+              <div
+                className="absolute top-0 bottom-0 left-1/2 w-1/2 will-change-transform"
+                style={{
+                  transformOrigin: 'left center',
+                  transformStyle: 'preserve-3d',
+                  transform: `rotateY(${leaf2Angle}deg)`,
+                  zIndex: leaf2Progress > 0.5 ? 25 : 10,
+                }}
+              >
+                {/* Front Face */}
+                <div
+                  className="absolute inset-0 overflow-hidden rounded-r-xl sm:rounded-r-2xl bg-black border-l border-black/40 shadow-2xl"
+                  style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                >
+                  <img
+                    src={bookPages[1].rightImg}
+                    alt="Spread 2 Right"
+                    className="w-full h-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 bg-black pointer-events-none"
+                    style={{ opacity: Math.min(0.45, leaf2Progress * 0.6) }}
+                  />
+                </div>
+                {/* Back Face */}
+                <div
+                  className="absolute inset-0 overflow-hidden rounded-l-xl sm:rounded-l-2xl bg-black border-r border-black/40 shadow-2xl"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    transform: 'rotateY(180deg)',
+                  }}
+                >
+                  <img
+                    src={bookPages[2].leftImg}
+                    alt="Spread 3 Left"
+                    className="w-full h-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 bg-black pointer-events-none"
+                    style={{ opacity: Math.min(0.45, (1 - leaf2Progress) * 0.6) }}
+                  />
+                </div>
+              </div>
+
+              {/* Turning Leaf 1 (Front: Spread 1 Right, Back: Spread 2 Left) */}
+              <div
+                className="absolute top-0 bottom-0 left-1/2 w-1/2 will-change-transform"
+                style={{
+                  transformOrigin: 'left center',
+                  transformStyle: 'preserve-3d',
+                  transform: `rotateY(${leaf1Angle}deg)`,
+                  zIndex: leaf1Progress > 0.5 ? 15 : 20,
+                }}
+              >
+                {/* Front Face */}
+                <div
+                  className="absolute inset-0 overflow-hidden rounded-r-xl sm:rounded-r-2xl bg-black border-l border-black/40 shadow-2xl"
+                  style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                >
+                  <img
+                    src={bookPages[0].rightImg}
+                    alt="Spread 1 Right"
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="hidden sm:inline-block absolute bottom-3 right-3 px-2.5 py-1 rounded bg-black/70 backdrop-blur-md text-[10px] font-mono-readout text-[#e4d5b7]">
+                    JAPANESE LINEN BINDING
+                  </span>
+                  <div
+                    className="absolute inset-0 bg-black pointer-events-none"
+                    style={{ opacity: Math.min(0.45, leaf1Progress * 0.6) }}
+                  />
+                </div>
+                {/* Back Face */}
+                <div
+                  className="absolute inset-0 overflow-hidden rounded-l-xl sm:rounded-l-2xl bg-black border-r border-black/40 shadow-2xl"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    transform: 'rotateY(180deg)',
+                  }}
+                >
+                  <img
+                    src={bookPages[1].leftImg}
+                    alt="Spread 2 Left"
+                    className="w-full h-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 bg-black pointer-events-none"
+                    style={{ opacity: Math.min(0.45, (1 - leaf1Progress) * 0.6) }}
+                  />
+                </div>
+              </div>
+
+              {/* Center Book Spine Shadow */}
+              <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-6 sm:w-10 bg-gradient-to-r from-transparent via-black/70 to-transparent pointer-events-none z-30" />
+            </div>
           </div>
 
           {/* Active Spread Caption */}
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-readout text-neutral-400">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#e4d5b7]" />
+          <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 text-xs font-mono-readout text-neutral-400 text-center sm:text-left">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <MapPin className="w-4 h-4 text-[#e4d5b7] shrink-0" />
               <span className="text-white font-bold">{activePage.title}</span>
               <span>({activePage.location})</span>
             </div>
@@ -177,7 +258,7 @@ export const ScrollPageTurnStage: React.FC = () => {
         </div>
 
         {/* Footer Guidance */}
-        <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between text-[11px] font-mono-readout text-neutral-500 z-20">
+        <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between text-[10px] sm:text-[11px] font-mono-readout text-neutral-500 z-20">
           <span>SCROLL DOWN TO TURN MONOGRAPH PAGES</span>
           <span className="hidden sm:inline">HAND-BOUND JAPANESE LINEN MONOGRAPH</span>
         </div>

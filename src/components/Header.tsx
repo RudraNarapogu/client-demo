@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Camera, Calendar, ChevronDown, Menu, X, MessageSquare, Phone } from 'lucide-react';
+import { Camera, Calendar, ChevronDown, Menu, X, MessageSquare } from 'lucide-react';
 import { STUDIO_CONTENT } from '../content';
+import { getLenis } from '../hooks/useLenis';
 
 interface HeaderProps {
   onOpenBooking: () => void;
@@ -20,6 +21,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
       setIsScrolled(window.scrollY > 30);
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -30,15 +32,31 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
     setIsPhotoDropdownOpen(false);
   }, [location.pathname]);
 
-  // Lock body scroll when mobile menu is open to prevent screen mixing
+  // Close mobile drawer / dropdown on Escape
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        setIsPhotoDropdownOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Lock body scroll & pause Lenis when mobile menu is open
+  useEffect(() => {
+    const lenis = getLenis();
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
+      lenis?.stop();
     } else {
       document.body.style.overflow = '';
+      lenis?.start();
     }
     return () => {
       document.body.style.overflow = '';
+      lenis?.start();
     };
   }, [isMobileMenuOpen]);
 
@@ -210,7 +228,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenBooking }) => {
 
       {/* Solid Fully Opaque Mobile Drawer Overlay */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden fixed inset-0 top-[65px] bg-[#0c0d0e] border-t border-white/10 p-6 overflow-y-auto z-40 flex flex-col justify-between shadow-2xl animate-house">
+        <div
+          data-lenis-prevent
+          className="xl:hidden fixed left-0 right-0 top-full h-[calc(100svh-100%)] bg-[#0c0d0e] border-t border-white/10 p-6 overflow-y-auto z-40 flex flex-col justify-between shadow-2xl animate-house"
+        >
           <div className="space-y-2">
             <Link
               to="/"

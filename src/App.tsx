@@ -58,7 +58,7 @@ export function App() {
       {/* Background Ambient Champagne & Stardust Sprinkles */}
       <BackgroundSprinkles />
 
-      <div className="relative z-10 min-h-screen bg-[#0c0d0e] text-[#e5e5e7] selection:bg-[#e4d5b7]/20 selection:text-[#e4d5b7]">
+      <div className="relative z-10 min-h-screen text-[#e5e5e7] selection:bg-[#e4d5b7]/20 selection:text-[#e4d5b7]">
         {/* ONE Reusable Global Header across all routes */}
         <Header onOpenBooking={handleOpenBooking} />
 

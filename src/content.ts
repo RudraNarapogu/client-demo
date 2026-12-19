@@ -548,37 +548,43 @@ export const STUDIO_CONTENT = {
     },
   ] as TestimonialItem[],
 
-  // Frequently Asked Questions
+  // Frequently Asked Questions (6 core family objections)
   faqs: [
     {
       id: 'faq-1',
-      category: 'Booking',
-      question: 'How early should we book our wedding photography in Hyderabad?',
-      answer: 'We recommend booking 4 to 6 months in advance for peak auspicious wedding dates (muhurthams) in Telangana and Andhra Pradesh to secure your preferred lead photographer team.',
+      category: 'Approach',
+      question: 'Do you make us pose during ceremonies?',
+      answer: 'For quick portraits, yes—fast, natural, and in flattering light, never held awkwardly for minutes. During rituals themselves, never. We stay unobtrusive so the purohit and your elders never wait, and both families stay naturally in the frame.',
     },
     {
       id: 'faq-2',
-      category: 'Travel',
-      question: 'Do you travel outside Hyderabad for weddings and shoots?',
-      answer: 'Yes! We regularly cover weddings in Vijayawada, Visakhapatnam, Bengaluru, Chennai, Mumbai, Udaipur, and international destination weddings across Dubai, Italy, and Bali.',
+      category: 'Guarantee',
+      question: 'What happens if a delivery is late?',
+      answer: 'Your dedicated Happiness Manager informs you before the promised date with the reason and updated schedule—you never have to discover a delay by asking. Every delivery date and late-delivery penalty is written directly into your contract before you pay.',
     },
     {
       id: 'faq-3',
-      category: 'Deliverables',
-      question: 'Do you provide physical printed albums?',
-      answer: 'Yes. All our standard and premium wedding packages include museum-grade, hand-bound flush-mount albums printed on archival non-tearable paper with genuine leather or Japanese linen covers.',
+      category: 'Crew',
+      question: 'How many people will be at our wedding?',
+      answer: 'It depends on your rituals and guest count. Your custom quotation lists the exact crew role by role for every event—a typical wedding muhurtham has 6–7 crew members, and larger receptions scale up as needed, led by your named Shoot Lead.',
     },
     {
       id: 'faq-4',
-      category: 'Editing',
-      question: 'How long does full photo and video editing take?',
-      answer: 'You receive your 24-Hour Express Teaser within 24 hours of the ceremony. The complete color-graded high-resolution digital photo gallery is delivered in 15-21 days, and final video films in 30 days.',
+      category: 'Deliverables',
+      question: 'When do we receive all our photos, films, and albums?',
+      answer: 'You get 40 color-graded "Few Snaps" in the Aura Client App within 24 hours, all original unedited files on SSD within 10–15 days, final edited photos and 4K films on the contract dates, and hand-bound Japanese linen albums after you select your favourites with us.',
     },
     {
       id: 'faq-5',
-      category: 'Cinematography',
-      question: 'Do you provide videography and 4K cinematography?',
-      answer: 'Yes. Our team includes dedicated 4K cinema directors who capture traditional video as well as cinematic highlight films, drone aerial views, and vertical teaser reels for social media.',
+      category: 'Travel',
+      question: 'Do you travel outside Hyderabad for weddings and shoots?',
+      answer: 'Yes. Inside Hyderabad’s Outer Ring Road (ORR), travel and logistics are completely on us. Outside Hyderabad—across Vijayawada, Vizag, Tirupati, Bengaluru, Chennai, Udaipur, or international destinations—travel is billed transparently at actual cost inside your app, with stay arranged by the family.',
+    },
+    {
+      id: 'faq-6',
+      category: 'Pricing',
+      question: 'Why ₹3–6 lakh custom quotes instead of a fixed package?',
+      answer: 'Because no two weddings need the same crew. Your price is built from your exact events, crowd size at each ritual, and deliverables—so you never pay for coverage you don’t need. Build a transparent estimate on our Process & Quote Calculator page; nobody calls until you ask.',
     },
   ] as FaqItem[],
 

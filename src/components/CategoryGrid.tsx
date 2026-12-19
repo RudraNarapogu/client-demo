@@ -47,7 +47,7 @@ export const CategoryGrid: React.FC = () => {
                       className={`w-full h-full object-cover transition-transform duration-700 ease-house filter contrast-105 ${
                         isEven
                           ? 'group-hover:scale-110 group-hover:rotate-1'
-                          : 'group-hover:scale-108 group-hover:-rotate-1 fashion-clip-mask'
+                          : 'group-hover:scale-105 group-hover:-rotate-1'
                       }`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0e] via-transparent to-transparent opacity-80 group-hover:opacity-30 transition-opacity duration-500" />

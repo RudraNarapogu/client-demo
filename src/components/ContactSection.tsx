@@ -18,14 +18,17 @@ export const ContactSection: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  // WebGL Drifting Light Canvas Animation
+  // Drifting Light Canvas Animation
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let animationFrameId = 0;
     let t = 0;
 
     const resize = () => {
@@ -173,7 +176,7 @@ export const ContactSection: React.FC = () => {
           </div>
 
           {/* WhatsApp Direct Banner */}
-          <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-4">
+          <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="text-xs font-bold text-emerald-400 block">Need Instant Response?</span>
               <span className="text-[11px] text-neutral-300">Chat with our Jubilee Hills team directly on WhatsApp.</span>
@@ -199,7 +202,7 @@ export const ContactSection: React.FC = () => {
               </div>
               <h3 className="text-2xl font-bold text-white">Inquiry Received</h3>
               <p className="text-xs font-mono-readout text-[#e4d5b7]">
-                {statusMessage || 'Your message has been sent to our studio studio team.'}
+                {statusMessage || 'Your message has been sent to our studio team.'}
               </p>
               <button
                 onClick={() => setSubmitted(false)}

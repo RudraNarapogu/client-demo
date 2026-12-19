@@ -18,7 +18,7 @@ export const TestimonialsSection: React.FC = () => {
             How the day <span className="font-serif-italic text-[#e4d5b7]">felt</span>
           </h2>
           <p className="text-base text-neutral-400 font-light leading-relaxed">
-            Unfiltered notes from couples, founders, and families across Lake Como, Paris, Zurich, and Monaco.
+            Unfiltered notes from families and couples across Hyderabad, Jubilee Hills, Telangana, and Andhra Pradesh.
           </p>
         </div>
 

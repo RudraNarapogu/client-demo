@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, MessageSquare, ArrowRight, Shield } from 'lucide-react';
+import { CheckCircle2, MessageSquare, ArrowRight, Shield } from 'lucide-react';
 import { STUDIO_CONTENT } from '../content';
 
 interface AvailabilityCheckerProps {
@@ -21,7 +21,7 @@ export const AvailabilityChecker: React.FC<AvailabilityCheckerProps> = ({ onOpen
   )}`;
 
   return (
-    <section className="py-20 bg-[#08090a] relative border-t border-white/[0.08]">
+    <section id="availability" className="py-20 bg-[#08090a] relative border-t border-white/[0.08] scroll-mt-24">
       <div className="max-w-5xl mx-auto px-6" data-reveal>
         <div className="rounded-[28px] bg-gradient-to-b from-[#181a1d] to-[#0f1012] border border-[#e4d5b7]/30 p-8 sm:p-12 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-[#e4d5b7]/5 rounded-full blur-3xl pointer-events-none" />
@@ -69,6 +69,9 @@ export const AvailabilityChecker: React.FC<AvailabilityCheckerProps> = ({ onOpen
             <form onSubmit={handleCheckDate} className="max-w-xl mx-auto flex flex-col sm:flex-row items-center gap-3">
               <div className="w-full relative">
                 <input
+                  id="wedding-date"
+                  name="weddingDate"
+                  aria-label="Wedding Date"
                   type="date"
                   required
                   value={selectedDate}
@@ -88,7 +91,7 @@ export const AvailabilityChecker: React.FC<AvailabilityCheckerProps> = ({ onOpen
           )}
 
           <div className="mt-8 text-center text-[11px] font-mono-readout text-neutral-400">
-            <span>No fixed packages required • Custom event quote built around your crowd & ritual crew needs</span>
+            <span>Nobody calls until you ask • Custom quote built around your crowd &amp; ritual crew needs</span>
           </div>
         </div>
       </div>

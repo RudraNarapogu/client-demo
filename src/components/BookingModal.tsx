@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ServicePackage } from '../types';
 import { StudioApi } from '../services/api';
 import { STUDIO_CONTENT } from '../content';
+import { getLenis } from '../hooks/useLenis';
 import { X, CheckCircle2, Loader2, Send, MessageSquare } from 'lucide-react';
 
 interface BookingModalProps {
@@ -23,6 +24,33 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, sel
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successBookingId, setSuccessBookingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPackageId(selectedPackage?.id || STUDIO_CONTENT.packages[1].id);
+  }, [selectedPackage]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const lenis = getLenis();
+    document.body.style.overflow = 'hidden';
+    lenis?.stop();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSuccessBookingId(null);
+        setErrorMessage(null);
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+      lenis?.start();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -53,6 +81,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, sel
 
   const handleReset = () => {
     setSuccessBookingId(null);
+    setErrorMessage(null);
     onClose();
   };
 
@@ -61,12 +90,23 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, sel
   )}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
-      <div className="relative w-full max-w-2xl rounded-[28px] bg-[#141517] border border-white/15 p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Book a Photoshoot"
+      onClick={handleReset}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-house"
+    >
+      <div
+        data-lenis-prevent
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl rounded-[28px] bg-[#141517] border border-white/15 p-6 sm:p-8 shadow-2xl overflow-y-auto max-h-[90vh]"
+      >
         {/* Close Button */}
         <button
-          onClick={onClose}
-          className="absolute top-6 right-6 w-9 h-9 rounded-full bg-white/5 border border-white/15 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all"
+          onClick={handleReset}
+          aria-label="Close booking modal"
+          className="absolute top-5 right-5 sm:top-6 sm:right-6 w-9 h-9 rounded-full bg-white/5 border border-white/15 text-white flex items-center justify-center hover:bg-white hover:text-black transition-all"
         >
           <X className="w-5 h-5" />
         </button>
